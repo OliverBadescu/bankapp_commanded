@@ -1,0 +1,4 @@
+defmodule BankingApp.Accounts.Events.MoneyTransferred do
+  @derive Jason.Encoder
+  defstruct [:from_account_id, :to_account_id, :amount]
+end

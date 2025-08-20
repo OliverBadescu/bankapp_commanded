@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Banking App Tester</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        textarea { width: 100%; height: 100px; margin: 10px 0; }
+        button { padding: 10px 15px; margin: 5px; background: #007cba; color: white; border: none; cursor: pointer; }
+        .result { background: #f5f5f5; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .examples { margin: 20px 0; }
+        .example { background: #e8f4f8; padding: 10px; margin: 5px 0; border-left: 4px solid #007cba; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Banking App GraphQL Tester</h1>
+        
+        <div class="examples">
+            <h3>Quick Test Examples:</h3>
+            
+            <div class="example">
+                <h4>List all accounts:</h4>
+                <button onclick="runQuery('query { accounts { accountId accountHolder balance status } }')">List Accounts</button>
+            </div>
+            
+            <div class="example">
+                <h4>Create account:</h4>
+                <button onclick="runQuery('mutation { openAccount(input: { accountId: \"demo-' + Date.now() + '\", accountHolder: \"Demo User\", initialBalance: 1000 }) { accountId accountHolder balance status } }')">Create Account</button>
+            </div>
+        </div>
+        
+        <h3>Custom Query:</h3>
+        <textarea id="query" placeholder="Enter your GraphQL query here...">query { accounts { accountId accountHolder balance status } }</textarea>
+        <br>
+        <button onclick="runQuery(document.getElementById('query').value)">Run Query</button>
+        
+        <h3>Result:</h3>
+        <div id="result" class="result">Results will appear here...</div>
+    </div>
+
+    <script>
+        function runQuery(query) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Loading...';
+            
+            fetch('/api/graphql', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ query: query })
+            })
+            .then(response => response.json())
+            .then(data => {
+                resultDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            })
+            .catch(error => {
+                resultDiv.innerHTML = 'Error: ' + error.message;
+            });
+        }
+    </script>
+</body>
+</html>
